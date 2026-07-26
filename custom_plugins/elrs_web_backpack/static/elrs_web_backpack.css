@@ -1,0 +1,204 @@
+/* ELRS Web Backpack — Run-page card + transmitter panel (Settings page).
+   Dark scheme by default; light via the -light class (auto = browser/OS
+   preference). Palette and structure match our other RotorHazard plugins
+   (gate calibration / auto marshalling / sound fx). */
+
+/* the script-loader panels exist only to get this file onto the page —
+   they must never show as UI */
+[id^="ui-custom-ewb_load_"] { display: none !important; }
+
+/* ------------------------------------------------------------- palettes */
+
+#rh-ewb, .ewb {
+	--ewb-bg: #14171d;
+	--ewb-border: #2b313b;
+	--ewb-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+	--ewb-fg: #eaeef4;
+	--ewb-muted: #7d8798;
+	--ewb-head-bg: #1b2028;
+	--ewb-edge: #262b34;
+	--ewb-spark: #5fd4c8;
+	--ewb-accent: #8fb7ff;
+	--ewb-btn-bg: #2a3346;
+	--ewb-btn-hover: #34405a;
+	--ewb-btn-border: #3a4560;
+	--ewb-btn-fg: #eaeef4;
+	--ewb-lamp-on: #3ddc84;
+	--ewb-lamp-busy: #f5c145;
+	--ewb-lamp-err: #ff7a7a;
+	--ewb-lamp-off: #55606e;
+	--ewb-warn-bg: rgba(255, 170, 0, 0.12);
+	--ewb-warn-border: rgba(255, 170, 0, 0.45);
+	--ewb-chip-bg: #1b2028;
+}
+
+#rh-ewb.rh-ewb-light, .ewb.ewb-light {
+	--ewb-bg: #ffffff;
+	--ewb-border: #dfe3ea;
+	--ewb-shadow: 0 4px 14px rgba(30, 40, 60, 0.14);
+	--ewb-fg: #1c2330;
+	--ewb-muted: #6b7381;
+	--ewb-head-bg: #f2f4f8;
+	--ewb-edge: #e4e8ee;
+	--ewb-spark: #0d8a7d;
+	--ewb-accent: #3b6fd4;
+	--ewb-btn-bg: #eef2f9;
+	--ewb-btn-hover: #dfe7f5;
+	--ewb-btn-border: #c3cede;
+	--ewb-btn-fg: #1c2330;
+	--ewb-lamp-on: #1e9e57;
+	--ewb-lamp-busy: #b98a00;
+	--ewb-lamp-err: #c94040;
+	--ewb-lamp-off: #9aa3ae;
+	--ewb-warn-bg: rgba(185, 138, 0, 0.10);
+	--ewb-warn-border: rgba(185, 138, 0, 0.45);
+	--ewb-chip-bg: #f2f4f8;
+}
+
+/* --------------------------------------------------------- shared pieces */
+
+#rh-ewb, .ewb {
+	font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+	color: var(--ewb-fg);
+}
+
+.ewb-lamp { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
+.ewb-lamp.ewb-ok { background: var(--ewb-lamp-on);
+	box-shadow: 0 0 6px var(--ewb-lamp-on); }
+.ewb-lamp.ewb-busy { background: var(--ewb-lamp-busy);
+	animation: rh-ewb-pulse 1.2s ease-in-out infinite; }
+.ewb-lamp.ewb-bad { background: var(--ewb-lamp-err); }
+.ewb-lamp.ewb-idle { background: var(--ewb-lamp-off); }
+@keyframes rh-ewb-pulse { 50% { opacity: 0.35; } }
+
+.ewb-b {
+	font-size: 11px; font-weight: 700; padding: 3px 8px; cursor: pointer;
+	background: var(--ewb-btn-bg); color: var(--ewb-btn-fg);
+	border: 1px solid var(--ewb-btn-border); border-radius: 6px;
+	line-height: 1.4; white-space: nowrap;
+}
+.ewb-b:hover:not(:disabled) { background: var(--ewb-btn-hover); }
+.ewb-b:disabled { opacity: 0.45; cursor: default; }
+.ewb-b.ewb-primary { border-color: var(--ewb-spark); color: var(--ewb-spark); }
+
+/* ---------------------------------------------------------- Run page card */
+
+/* Shared dock for our plugin panels above the pilot table (created by
+   whichever of our plugins loads first; the same rules ship with each of
+   them). Panels sit side by side and wrap onto a new row when narrow. */
+#rh-plugin-dock {
+	display: flex; flex-wrap: wrap; gap: 8px;
+	align-items: stretch; justify-content: center;
+	margin: 7px 0; width: 100%;
+}
+#rh-plugin-dock #rh-ewb { margin: 0; order: 4; flex: 0 1 auto;
+	display: flex; flex-direction: column; }
+#rh-plugin-dock #rh-ewb .rh-ewb-body { flex: 1 1 auto; }
+/* a COLLAPSED panel must stay a slim bar — never stretch to the height of
+   an expanded neighbour (rules cover all our plugins, whichever CSS wins) */
+#rh-plugin-dock > #rh-gc.rh-gc-collapsed,
+#rh-plugin-dock > #rh-cm.rh-cm-collapsed,
+#rh-plugin-dock > #rh-sfx.rh-sfx-collapsed,
+#rh-plugin-dock > #rh-ewb.rh-ewb-collapsed { align-self: flex-start; }
+
+#rh-ewb {
+	display: block; width: fit-content; min-width: 260px; max-width: 100%;
+	margin: 7px auto;
+	box-sizing: border-box; background: var(--ewb-bg);
+	border: 1px solid var(--ewb-border);
+	border-radius: 8px; box-shadow: var(--ewb-shadow);
+	overflow: hidden;
+}
+
+#rh-ewb .rh-ewb-head {
+	display: flex; align-items: center; gap: 6px; padding: 5px 9px;
+	background: var(--ewb-head-bg); border-bottom: 1px solid var(--ewb-edge);
+	cursor: pointer; user-select: none;
+	min-height: 18px; box-sizing: content-box;
+}
+#rh-ewb.rh-ewb-collapsed .rh-ewb-body { display: none; }
+#rh-ewb.rh-ewb-collapsed .rh-ewb-head { border-bottom: none; }
+#rh-ewb .rh-ewb-chev { font-size: 9px; color: var(--ewb-muted); }
+#rh-ewb .rh-ewb-title { font-size: 10px; font-weight: 700;
+	letter-spacing: 0.03em; text-transform: uppercase; flex: 0 0 auto; }
+#rh-ewb .rh-ewb-spark { color: var(--ewb-spark); margin-right: 3px; }
+#rh-ewb .rh-ewb-headsum { font-size: 10px; color: var(--ewb-muted);
+	flex: 1 1 auto; min-width: 0; text-align: right;
+	overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+#rh-ewb .rh-ewb-body { padding: 7px 9px; }
+#rh-ewb .rh-ewb-status { font-size: 11px; margin-bottom: 6px; }
+#rh-ewb .rh-ewb-sub { font-size: 10px; color: var(--ewb-muted);
+	margin-bottom: 6px; }
+#rh-ewb .rh-ewb-foot { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* -------------------------------------------------------- Settings panel */
+
+.ewb {
+	display: block; margin: 6px 0 10px;
+	background: var(--ewb-bg);
+	border: 1px solid var(--ewb-border);
+	border-radius: 8px; box-shadow: var(--ewb-shadow);
+	overflow: hidden;
+}
+
+.ewb .ewb-head {
+	display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+	background: var(--ewb-head-bg); border-bottom: 1px solid var(--ewb-edge);
+	user-select: none;
+}
+.ewb .ewb-title { font-size: 10px; font-weight: 700;
+	letter-spacing: 0.03em; text-transform: uppercase; }
+.ewb .ewb-spark { color: var(--ewb-spark); margin-right: 3px; }
+.ewb .ewb-status { font-size: 11px; color: var(--ewb-muted);
+	flex: 1 1 auto; min-width: 0; text-align: right;
+	overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.ewb .ewb-body { padding: 8px 10px; }
+
+.ewb .ewb-grid { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.ewb .ewb-cell {
+	display: flex; flex-direction: column; gap: 1px;
+	padding: 4px 9px; min-width: 88px;
+	border: 1px solid var(--ewb-edge); border-radius: 6px;
+	background: var(--ewb-chip-bg);
+}
+.ewb .ewb-k { font-size: 9px; text-transform: uppercase;
+	letter-spacing: 0.04em; color: var(--ewb-muted); }
+.ewb .ewb-v { font-size: 11px; font-weight: 700;
+	font-variant-numeric: tabular-nums; }
+
+.ewb .ewb-btns { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 8px; }
+
+.ewb .ewb-name label { display: flex; align-items: center; gap: 6px;
+	font-size: 11px; color: var(--ewb-muted); }
+.ewb .ewb-input {
+	padding: 3px 7px; border-radius: 6px; font: inherit; font-size: 11px;
+	border: 1px solid var(--ewb-btn-border);
+	background: var(--ewb-btn-bg); color: var(--ewb-fg);
+	min-width: 160px;
+}
+
+.ewb .ewb-note { margin: 8px 0 0; font-size: 10px; color: var(--ewb-muted); }
+
+.ewb .ewb-warn {
+	margin: 0 0 8px; padding: 6px 10px;
+	background: var(--ewb-warn-bg);
+	border: 1px solid var(--ewb-warn-border);
+	border-radius: 6px;
+	font-size: 11px;
+}
+.ewb .ewb-warn p { margin: 4px 0; }
+.ewb .ewb-warn ol { margin: 4px 0 4px 18px; padding: 0; }
+.ewb .ewb-warn li { margin: 4px 0; }
+.ewb .ewb-warn code {
+	padding: 1px 4px; border-radius: 3px;
+	background: var(--ewb-btn-bg); font-size: 0.95em;
+	word-break: break-all;
+}
+
+.ewb .ewb-log {
+	margin: 8px 0 0; padding: 5px 9px;
+	border-left: 3px solid var(--ewb-edge);
+	white-space: pre-wrap; font-size: 10px; color: var(--ewb-muted);
+}

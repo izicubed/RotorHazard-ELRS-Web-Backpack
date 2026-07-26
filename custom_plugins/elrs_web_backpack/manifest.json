@@ -1,0 +1,12 @@
+{
+    "domain": "elrs_web_backpack",
+    "name": "ELRS Web Backpack",
+    "author": "izicubed",
+    "author_uri": "https://github.com/izicubed",
+    "description": "Pilot OSD over the ExpressLRS Backpack, transmitted from the computer that has RotorHazard open in a browser instead of from the timer. The RotorHazard server builds the MSP packets exactly as the classic VRxC_ELRS plugin does and pushes them over socket.io to the browser, which writes them to the ESP on its own USB port through the Web Serial API — so the radio sits next to the race director, within reach of pilots who are sitting far away from the timing gate. Once the port has been granted, the link re-opens by itself on every page load, so navigating around RotorHazard does not interrupt it. Several PCs can transmit at the same time for wider coverage, and a backpack on the timer itself can be used alongside them. Shows heat, class, event and round names on staging, arm/go/finish/land prompts, live lap number and position, lap or gap times, post-race placement, and relays priority messages; the race director can start and stop races from the radio. Every item is switchable on its own -- each prompt has its own toggle and text, and so do the lap number, the position and the lap-result line, so pilots see exactly what you choose. Callsigns written in Cyrillic are transliterated so they render in the goggles.",
+    "documentation_uri": "https://github.com/izicubed/RotorHazard-ELRS-Web-Backpack",
+    "license": "GPL-3.0",
+    "license_uri": "https://github.com/izicubed/RotorHazard-ELRS-Web-Backpack/blob/main/LICENSE",
+    "version": "1.0.0",
+    "required_rhapi_version": "1.3"
+}
