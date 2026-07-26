@@ -7,6 +7,6 @@
     "documentation_uri": "https://github.com/izicubed/RotorHazard-ELRS-Web-Backpack",
     "license": "GPL-3.0",
     "license_uri": "https://github.com/izicubed/RotorHazard-ELRS-Web-Backpack/blob/main/LICENSE",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "required_rhapi_version": "1.3"
 }

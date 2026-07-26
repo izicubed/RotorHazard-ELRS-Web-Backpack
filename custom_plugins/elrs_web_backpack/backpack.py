@@ -239,10 +239,14 @@ class ELRSWebBackpack(VRxController):
                 version = bytes(i for i in packet.payload if i != 0).decode(
                     "utf-8", "replace"
                 )
+                # the probe retries the version request, so identical answers
+                # arrive in bursts -- announce only news
+                changed = version != self._version
                 self._version = version
                 self.browser.set_client_version(version)
                 logger.info("Backpack firmware version: %s", version)
-                self._notify(f"Backpack firmware version: {version}")
+                if changed:
+                    self._notify(f"Backpack firmware version: {version}")
                 self.browser.broadcast_state()
 
         elif packet.type_ == MSPPacketType.COMMAND:

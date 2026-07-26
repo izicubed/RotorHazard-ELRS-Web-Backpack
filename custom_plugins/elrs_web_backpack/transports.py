@@ -92,6 +92,10 @@ class BrowserTransport:
         self._send_queue: Queue = Queue()
         self._parse_queue: Queue = Queue()
         self._clients: Dict[str, BrowserClient] = {}
+        #: when each client id was last connected -- survives on_bye, so a
+        #: page navigation (bye + hello within a second) is not announced
+        #: like a brand-new transmitter
+        self._last_seen: Dict[str, float] = {}
         self._greenlets: List[gevent.Greenlet] = []
         self._enabled = False
         self._tx_packets = 0
@@ -253,6 +257,7 @@ class BrowserTransport:
             client.last_seen = monotonic()
             if label:
                 client.label = label
+        self._last_seen[client_id] = client.last_seen
         return client
 
     def _watchdog(self) -> None:
@@ -304,7 +309,14 @@ class BrowserTransport:
         A browser reports that it opened a serial port to a backpack
         """
         data = data or {}
-        client = self._touch(data.get("id"), str(data.get("label") or "browser"))
+        client_id = str(data.get("id") or "")
+
+        # a hello right after a bye is a page navigation, not a new
+        # transmitter -- greet only clients not seen for a while
+        seen = self._last_seen.get(client_id)
+        fresh = seen is None or monotonic() - seen > 30
+
+        client = self._touch(client_id, str(data.get("label") or "browser"))
         if client is None:
             return
 
@@ -312,19 +324,22 @@ class BrowserTransport:
         self._drain()
 
         logger.info("Browser transmitter ready: %s", client.label)
-        self._notify(f"ELRS backpack connected via browser: {client.label}")
+        if fresh:
+            self._notify(f"ELRS backpack connected via browser: {client.label}")
         self.broadcast_state()
         self._changed()
 
     def on_bye(self, data: Optional[dict] = None) -> None:
         """
-        A browser reports that its serial port is closed
+        A browser reports that its serial port is closed. Kept quiet: on
+        every page navigation the browser says bye and hello within a
+        second, and a banner for each would be pure noise. A transmitter
+        that is genuinely gone is announced by the watchdog instead.
         """
         data = data or {}
         client = self._clients.pop(str(data.get("id") or ""), None)
         if client is not None:
             logger.info("Browser transmitter released: %s", client.label)
-            self._notify(f"ELRS backpack released by {client.label}")
 
         if not self.connected:
             self._drain()
