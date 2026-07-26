@@ -39,7 +39,7 @@ director stands.
   stage and stop races, with optional autosave on stop.
 - **Cyrillic callsigns** — the HDZero font has no Cyrillic glyphs, so
   callsigns, heat, class and event names written in Cyrillic are
-  transliterated (`ЯКУБ` → `YAKUB`) instead of coming out blank.
+  transliterated (`ГРОМ` → `GROM`) instead of coming out blank.
 - **Several transmitters at once** — every browser that has a backpack open
   transmits the same data, and a backpack on the timer itself can be added
   alongside them for wider coverage.
